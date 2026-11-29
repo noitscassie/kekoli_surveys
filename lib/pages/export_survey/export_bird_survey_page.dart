@@ -9,7 +9,6 @@ import 'package:kekoldi_surveys/utils/bird_csv_generator.dart';
 import 'package:kekoldi_surveys/utils/email_sender_helper.dart';
 import 'package:kekoldi_surveys/utils/file_util.dart';
 import 'package:kekoldi_surveys/utils/time_utils.dart';
-import 'package:open_file/open_file.dart';
 
 class ExportBirdSurveyPage extends StatefulWidget {
   final ExportType exportType;
@@ -83,7 +82,7 @@ class _ExportBirdSurveyPageState extends State<ExportBirdSurveyPage> {
   Future<void> _openFile() async {
     final filepath = await _generateFile();
 
-    OpenFile.open(filepath);
+    _fileUtil.openFile(filepath);
 
     if (mounted) {
       const snackBar = SnackBar(
