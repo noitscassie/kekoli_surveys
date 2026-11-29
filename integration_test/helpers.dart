@@ -20,6 +20,9 @@ Future<void> launchFreshApp(WidgetTester tester) async {
 /// Launches the app without touching stored data, for tests that seed
 /// surveys directly before opening the app.
 Future<void> launchApp(WidgetTester tester) async {
+  // The integration test binding doesn't register the fake keyboard that
+  // enterText uses, which breaks text entry outside debug (e.g. --profile).
+  if (!tester.testTextInput.isRegistered) tester.testTextInput.register();
   await tester.pumpWidget(const KekoldiSurveys());
   await tester.pumpAndSettle();
 }
