@@ -1,4 +1,3 @@
-import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:kekoldi_surveys/models/bird_survey_trail.dart';
 import 'package:kekoldi_surveys/models/input_field_config.dart';
@@ -37,7 +36,7 @@ class _BirdTrailPageState extends State<BirdTrailPage> {
 
   void _onFabPress() {
     widget.trail.name = _name;
-    widget.trail.segments = _segments.whereNotNull().toList();
+    widget.trail.segments = _segments.nonNulls.toList();
 
     widget.onSave(widget.trail);
   }

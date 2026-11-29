@@ -24,8 +24,8 @@ class RemovableTextFieldList extends StatelessWidget {
   });
 
   bool get newItemAllowed =>
-      (items.isEmpty || items.whereNotNull().last.isNotEmpty) &&
-      (maxItems == null ? true : items.whereNotNull().length < maxItems!);
+      (items.isEmpty || items.nonNulls.last.isNotEmpty) &&
+      (maxItems == null ? true : items.nonNulls.length < maxItems!);
 
   @override
   Widget build(BuildContext context) {
@@ -45,7 +45,7 @@ class RemovableTextFieldList extends StatelessWidget {
                       decoration: InputDecoration(
                           labelText: optionLabel,
                           contentPadding: inputPadding,
-                          suffixIcon: items.whereNotNull().length > 1
+                          suffixIcon: items.nonNulls.length > 1
                               ? IconButton(
                                   icon: const Icon(Icons.cancel),
                                   onPressed: () => onRemoveItem(index),

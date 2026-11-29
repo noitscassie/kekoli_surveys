@@ -1,4 +1,3 @@
-import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:kekoldi_surveys/constants/biodiversity_trails.dart';
 import 'package:kekoldi_surveys/db/db.dart';
@@ -40,7 +39,7 @@ class _AddBiodiversitySurveyPageState extends State<AddBiodiversitySurveyPage> {
       );
   List<String> get formattedParticipants => List.from(
         participants
-            .whereNotNull()
+            .nonNulls
             .where((participant) => participant.isNotEmpty)
             .map((participant) => participant.trim()),
       );
@@ -57,7 +56,7 @@ class _AddBiodiversitySurveyPageState extends State<AddBiodiversitySurveyPage> {
       selectedTrail.isNotEmpty &&
       leaders.any((leader) => leader.isNotEmpty) &&
       scribe.isNotEmpty &&
-      participants.whereNotNull().any(
+      participants.nonNulls.any(
             (participant) => participant.isNotEmpty,
           );
 

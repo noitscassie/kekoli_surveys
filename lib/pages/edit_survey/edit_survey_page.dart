@@ -1,4 +1,3 @@
-import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:kekoldi_surveys/models/biodiversity_survey.dart';
 import 'package:kekoldi_surveys/pages/add_survey/leaders_input_field.dart';
@@ -43,7 +42,7 @@ class _EditSurveyPageState extends State<EditSurveyPage> {
       selectedTrail.isNotEmpty &&
       leaders.any((leader) => leader.isNotEmpty) &&
       scribe.isNotEmpty &&
-      participants.whereNotNull().any((participant) => participant.isNotEmpty);
+      participants.nonNulls.any((participant) => participant.isNotEmpty);
 
   void updateSurvey() {
     widget.survey.update(

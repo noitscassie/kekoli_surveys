@@ -163,13 +163,13 @@ class BirdSurvey with DiagnosticableTreeMixin {
 
   DateTime? get startAt => segments
       .map((segment) => segment.startAt)
-      .whereNotNull()
+      .nonNulls
       .sorted()
       .firstOrNull;
 
   DateTime? get endAt => segments
       .map((segment) => segment.endAt)
-      .whereNotNull()
+      .nonNulls
       .sorted()
       .reversed
       .firstOrNull;

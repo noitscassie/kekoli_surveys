@@ -72,7 +72,7 @@ class _BiodiversityTrailsPageState extends State<BiodiversityTrailsPage> {
   }
 
   void _saveTrails(BuildContext context) {
-    _db.updateBiodiversityTrails(_trails.whereNotNull().toList());
+    _db.updateBiodiversityTrails(_trails.nonNulls.toList());
 
     if (context.mounted) {
       const snackBar = SnackBar(
