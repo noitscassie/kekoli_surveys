@@ -29,9 +29,12 @@ Future<void> launchApp(WidgetTester tester) async {
 /// leaving the app.
 class ExportPluginSpy {
   static const _shareChannel = MethodChannel('dev.fluttercommunity.plus/share');
+  static const _saveFileChannel =
+      MethodChannel('com.kekoldi_surveys/save_file');
   static const _emailChannel = MethodChannel('flutter_email_sender');
 
   final List<Map<String, dynamic>> shares = [];
+  final List<String> savedFiles = [];
   final List<Map<String, dynamic>> sentEmails = [];
 
   void install(WidgetTester tester) {
@@ -42,6 +45,12 @@ class ExportPluginSpy {
       return 'success';
     });
 
+    // Android's "Save to device" picker: pretend the user picked a location.
+    messenger.setMockMethodCallHandler(_saveFileChannel, (call) async {
+      savedFiles.add(call.arguments['path'] as String);
+      return true;
+    });
+
     messenger.setMockMethodCallHandler(_emailChannel, (call) async {
       sentEmails.add(Map<String, dynamic>.from(call.arguments as Map));
       return null;
@@ -49,6 +58,7 @@ class ExportPluginSpy {
 
     addTearDown(() {
       messenger.setMockMethodCallHandler(_shareChannel, null);
+      messenger.setMockMethodCallHandler(_saveFileChannel, null);
       messenger.setMockMethodCallHandler(_emailChannel, null);
     });
   }

@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_email_sender/flutter_email_sender.dart';
 import 'package:kekoldi_surveys/constants/csv_export_types.dart';
@@ -92,12 +94,32 @@ class _ExportBiodiversitySurveyPageState
     await _fileUtil.shareCsv(filepath, subject: _subject, origin: origin);
   }
 
+  Future<void> _saveToDevice() async {
+    final messenger = ScaffoldMessenger.of(context);
+
+    try {
+      final filepath = await _generateFile();
+      final saved = await _fileUtil.saveToDevice(filepath);
+
+      if (saved) {
+        messenger.showSnackBar(const SnackBar(content: Text('CSV saved')));
+      }
+    } catch (_) {
+      messenger.showSnackBar(
+        const SnackBar(
+          content: Text("Couldn't save the CSV, please try again"),
+        ),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return ExportSurveyPage(
       title: 'Export Survey Data',
       onSendEmail: _emailFile,
       onShare: _shareFile,
+      onSaveToDevice: Platform.isAndroid ? _saveToDevice : null,
     );
   }
 }

@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
@@ -184,5 +186,41 @@ void main() {
         'Basking on a rock',
       ],
     ]);
+  });
+
+  testWidgets('offers Save to Device on Android only', (tester) async {
+    final spy = ExportPluginSpy()..install(tester);
+
+    Db().reset();
+    final survey = seedSurvey()..start();
+    survey.addSighting(Sighting(species: 'Green Iguana', data: {
+      ...survey.configuration.asAttributes,
+      'Type Of Observation': 'Visual',
+    }));
+    survey.end();
+    survey.setWeather(newWeather: 'Sunny');
+    await launchApp(tester);
+
+    await tapText(tester, 'Ocelot Survey');
+    await tapText(tester, 'View Survey');
+    await tapText(tester, 'Export Data');
+    await tapText(tester, 'Species Only');
+    await tapText(tester, 'Choose Recipient');
+    await tap(tester, find.byType(PopupMenuButton<String>));
+
+    if (!Platform.isAndroid) {
+      // iOS's share sheet already has "Save to Files".
+      expect(find.text('Save CSV to Device'), findsNothing);
+      return;
+    }
+
+    await tapText(tester, 'Save CSV to Device');
+
+    expect(spy.savedFiles, hasLength(1));
+    expect(readCsv(spy.savedFiles.single), [
+      ['Species'],
+      ['Green Iguana'],
+    ]);
+    expect(find.text('CSV saved'), findsOneWidget);
   });
 }
