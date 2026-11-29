@@ -35,6 +35,7 @@ class KekoldiSurveys extends StatelessWidget {
           labelStyle: Theme.of(context).textTheme.bodySmall,
         ),
       ).copyWith(
+        scaffoldBackgroundColor: Colors.lightGreen[200],
         colorScheme: ColorScheme.fromSwatch(primarySwatch: Colors.lightGreen)
             .copyWith(
                 surface: Colors.lightGreen[100],

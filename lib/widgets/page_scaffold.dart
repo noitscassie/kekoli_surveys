@@ -75,7 +75,7 @@ class PageScaffold extends StatelessWidget {
                     (route) => false),
               ),
       ),
-      backgroundColor: Theme.of(context).colorScheme.background,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: Padding(
         padding: const EdgeInsets.only(
           left: 16,

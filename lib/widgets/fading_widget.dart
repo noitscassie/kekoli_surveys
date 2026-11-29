@@ -35,8 +35,8 @@ class FadingWidget extends StatelessWidget {
                     begin: Alignment.bottomCenter,
                     end: Alignment.topCenter,
                     colors: [
-                      Theme.of(context).colorScheme.background.withValues(alpha: 0.2),
-                      Theme.of(context).colorScheme.background.withValues(alpha: 1),
+                      Theme.of(context).scaffoldBackgroundColor.withValues(alpha: 0.2),
+                      Theme.of(context).scaffoldBackgroundColor.withValues(alpha: 1),
                     ],
                   ),
                 ),
@@ -49,8 +49,8 @@ class FadingWidget extends StatelessWidget {
                     begin: Alignment.bottomCenter,
                     end: Alignment.topCenter,
                     colors: [
-                      Theme.of(context).colorScheme.background.withValues(alpha: 1),
-                      Theme.of(context).colorScheme.background.withValues(alpha: 0.2),
+                      Theme.of(context).scaffoldBackgroundColor.withValues(alpha: 1),
+                      Theme.of(context).scaffoldBackgroundColor.withValues(alpha: 0.2),
                     ],
                   ),
                 ),
