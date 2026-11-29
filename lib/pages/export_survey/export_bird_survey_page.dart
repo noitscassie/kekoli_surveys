@@ -29,6 +29,9 @@ class _ExportBirdSurveyPageState extends State<ExportBirdSurveyPage> {
       BirdCsvGenerator(exportType: widget.exportType, survey: widget.survey);
   late final FileUtil _fileUtil = FileUtil();
 
+  String get _subject =>
+      'Bird ${widget.survey.type.title} ${widget.survey.trail} ${DateFormats.ddmmyyyy(widget.survey.startAt!)}';
+
   Future<String> _generateFile() async {
     final csv = _csvGenerator.generate();
 
@@ -36,7 +39,7 @@ class _ExportBirdSurveyPageState extends State<ExportBirdSurveyPage> {
         'bird_${widget.survey.type.snakeCaseName}_${widget.survey.trail}_${DateFormats.ddmmyyyyNoBreaks(widget.survey.startAt!)}';
 
     final filepath =
-        await _fileUtil.writeFileToDocuments(csv: csv, filename: filename);
+        await _fileUtil.writeCsv(csv: csv, filename: filename);
 
     return filepath;
   }
@@ -47,8 +50,7 @@ class _ExportBirdSurveyPageState extends State<ExportBirdSurveyPage> {
 
       final Email email = Email(
         body: EmailSenderHelper.birdSurveyBody(widget.survey),
-        subject:
-            'Bird ${widget.survey.type.title} ${widget.survey.trail} ${DateFormats.ddmmyyyy(widget.survey.startAt!)}',
+        subject: _subject,
         recipients: [emailAddress],
         attachmentPaths: [filepath],
       );
@@ -79,19 +81,15 @@ class _ExportBirdSurveyPageState extends State<ExportBirdSurveyPage> {
     }
   }
 
-  Future<void> _openFile() async {
+  Future<void> _shareFile() async {
+    // Anchor for the share popover on iPad; read before any awaits.
+    final box = context.findRenderObject() as RenderBox?;
+    final origin =
+        box == null ? null : box.localToGlobal(Offset.zero) & box.size;
+
     final filepath = await _generateFile();
 
-    _fileUtil.openFile(filepath);
-
-    if (mounted) {
-      const snackBar = SnackBar(
-        duration: Duration(seconds: 2),
-        content: Text('CSV downloaded to Files app'),
-      );
-
-      ScaffoldMessenger.of(context).showSnackBar(snackBar);
-    }
+    await _fileUtil.shareCsv(filepath, subject: _subject, origin: origin);
   }
 
   @override
@@ -99,7 +97,7 @@ class _ExportBirdSurveyPageState extends State<ExportBirdSurveyPage> {
     return ExportSurveyPage(
       title: 'Export Survey Data',
       onSendEmail: generateAndEmailCsv,
-      onDownload: _openFile,
+      onShare: _shareFile,
     );
   }
 }

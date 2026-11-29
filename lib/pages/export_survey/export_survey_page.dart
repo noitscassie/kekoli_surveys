@@ -5,13 +5,13 @@ import 'package:kekoldi_surveys/widgets/page_scaffold.dart';
 class ExportSurveyPage extends StatefulWidget {
   final String title;
   final Function(String email) onSendEmail;
-  final VoidCallback onDownload;
+  final VoidCallback onShare;
 
   const ExportSurveyPage({
     super.key,
     required this.title,
     required this.onSendEmail,
-    required this.onDownload,
+    required this.onShare,
   });
 
   @override
@@ -36,14 +36,14 @@ class _ExportSurveyPageState extends State<ExportSurveyPage> {
         PopupMenuButton<String>(
           onSelected: (String option) {
             switch (option) {
-              case 'download':
-                widget.onDownload();
+              case 'share':
+                widget.onShare();
             }
           },
           itemBuilder: (BuildContext otherContext) => [
             const PopupMenuItem(
-              value: 'download',
-              child: Text('Download CSV File'),
+              value: 'share',
+              child: Text('Share CSV File'),
             ),
           ],
         ),

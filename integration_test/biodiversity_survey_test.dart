@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
+import 'package:intl/intl.dart';
 import 'package:kekoldi_surveys/constants/survey_state.dart';
 import 'package:kekoldi_surveys/db/db.dart';
 import 'package:kekoldi_surveys/models/biodiversity_survey.dart';
@@ -107,7 +108,7 @@ void main() {
     });
   });
 
-  testWidgets('completes a survey and exports formatted CSV', (tester) async {
+  testWidgets('completes a survey and shares formatted CSV', (tester) async {
     final spy = ExportPluginSpy()..install(tester);
 
     Db().reset();
@@ -142,12 +143,17 @@ void main() {
     await tapText(tester, 'Choose Recipient');
 
     await tap(tester, find.byType(PopupMenuButton<String>));
-    await tapText(tester, 'Download CSV File');
+    await tapText(tester, 'Share CSV File');
 
-    expect(spy.openedFiles, hasLength(1));
-    expect(spy.openedFiles.single, endsWith('.csv'));
+    expect(spy.shares, hasLength(1));
+    final share = spy.shares.single;
+    expect(share['subject'], startsWith('Ocelot Survey'));
+    expect(share['mimeTypes'], ['text/csv']);
 
-    final rows = readCsv(spy.openedFiles.single);
+    final paths = List<String>.from(share['paths']);
+    expect(paths.single, endsWith('/exports/ocelot_survey_${DateFormat('ddMMy').format(survey.startAt!)}.csv'));
+
+    final rows = readCsv(paths.single);
     expect(rows.first, [
       'Species',
       'scientific name',

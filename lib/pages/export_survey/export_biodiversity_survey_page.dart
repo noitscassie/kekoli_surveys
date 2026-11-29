@@ -31,6 +31,9 @@ class _ExportBiodiversitySurveyPageState
       exportType: widget.exportType, survey: widget.survey);
   late final FileUtil _fileUtil = FileUtil();
 
+  String get _subject =>
+      '${widget.survey.trail} Survey ${DateFormats.ddmmyyyy(widget.survey.startAt!)}';
+
   Future<String> _generateFile() async {
     final csv = _csvGenerator.generate();
 
@@ -38,7 +41,7 @@ class _ExportBiodiversitySurveyPageState
         '${widget.survey.trail.toLowerCase()}_survey_${DateFormats.ddmmyyyyNoBreaks(widget.survey.startAt!)}';
 
     final filepath =
-        await _fileUtil.writeFileToDocuments(csv: csv, filename: filename);
+        await _fileUtil.writeCsv(csv: csv, filename: filename);
 
     return filepath;
   }
@@ -49,8 +52,7 @@ class _ExportBiodiversitySurveyPageState
 
       final Email email = Email(
         body: EmailSenderHelper.biodiversityBody(survey: widget.survey),
-        subject:
-            '${widget.survey.trail} Survey ${DateFormats.ddmmyyyy(widget.survey.startAt!)}',
+        subject: _subject,
         recipients: [emailAddress],
         attachmentPaths: [filepath],
       );
@@ -79,19 +81,15 @@ class _ExportBiodiversitySurveyPageState
     }
   }
 
-  Future<void> _openFile() async {
+  Future<void> _shareFile() async {
+    // Anchor for the share popover on iPad; read before any awaits.
+    final box = context.findRenderObject() as RenderBox?;
+    final origin =
+        box == null ? null : box.localToGlobal(Offset.zero) & box.size;
+
     final filepath = await _generateFile();
 
-    _fileUtil.openFile(filepath);
-
-    if (mounted) {
-      const snackBar = SnackBar(
-        duration: Duration(seconds: 2),
-        content: Text('CSV downloaded to Files app'),
-      );
-
-      ScaffoldMessenger.of(context).showSnackBar(snackBar);
-    }
+    await _fileUtil.shareCsv(filepath, subject: _subject, origin: origin);
   }
 
   @override
@@ -99,7 +97,7 @@ class _ExportBiodiversitySurveyPageState
     return ExportSurveyPage(
       title: 'Export Survey Data',
       onSendEmail: _emailFile,
-      onDownload: _openFile,
+      onShare: _shareFile,
     );
   }
 }

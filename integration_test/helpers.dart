@@ -1,4 +1,3 @@
-import 'dart:convert';
 import 'dart:io';
 
 import 'package:csv/csv.dart';
@@ -26,21 +25,21 @@ Future<void> launchApp(WidgetTester tester) async {
 }
 
 /// Records calls to the native plugins used when exporting, so the tests can
-/// inspect the CSV that would have been opened/emailed without actually
+/// inspect the CSV that would have been shared/emailed without actually
 /// leaving the app.
 class ExportPluginSpy {
-  static const _openFileChannel = MethodChannel('open_file');
+  static const _shareChannel = MethodChannel('dev.fluttercommunity.plus/share');
   static const _emailChannel = MethodChannel('flutter_email_sender');
 
-  final List<String> openedFiles = [];
+  final List<Map<String, dynamic>> shares = [];
   final List<Map<String, dynamic>> sentEmails = [];
 
   void install(WidgetTester tester) {
     final messenger = tester.binding.defaultBinaryMessenger;
 
-    messenger.setMockMethodCallHandler(_openFileChannel, (call) async {
-      openedFiles.add(call.arguments['file_path'] as String);
-      return jsonEncode({'type': 0, 'message': 'done'});
+    messenger.setMockMethodCallHandler(_shareChannel, (call) async {
+      shares.add(Map<String, dynamic>.from(call.arguments as Map));
+      return 'success';
     });
 
     messenger.setMockMethodCallHandler(_emailChannel, (call) async {
@@ -49,7 +48,7 @@ class ExportPluginSpy {
     });
 
     addTearDown(() {
-      messenger.setMockMethodCallHandler(_openFileChannel, null);
+      messenger.setMockMethodCallHandler(_shareChannel, null);
       messenger.setMockMethodCallHandler(_emailChannel, null);
     });
   }

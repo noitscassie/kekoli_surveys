@@ -1,30 +1,43 @@
 import 'dart:io';
+import 'dart:ui';
 
-import 'package:open_file/open_file.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:share_plus/share_plus.dart';
 
 class FileUtil {
-  Future<String> writeFileToDocuments(
-      {required String csv, required String filename}) async {
-    final directory = Platform.isAndroid
-        ? Directory("/storage/emulated/0/Download")
-        : await getApplicationDocumentsDirectory();
+  /// Writes [csv] to `<filename>.csv` in the app's own cache folder.
+  ///
+  /// Keeping exports out of shared storage means no storage permissions are
+  /// needed and a re-export can always overwrite an earlier file (Android
+  /// won't let an app overwrite files in Downloads created by a previous
+  /// install). Users save the file wherever they like via the share sheet.
+  Future<String> writeCsv({
+    required String csv,
+    required String filename,
+  }) async {
+    final directory = await getTemporaryDirectory();
+    final file = File('${directory.path}/exports/$filename.csv');
 
-    final filepath = '${directory.path}/$filename.csv';
-
-    final file = File(filepath);
-
-    file.createSync(recursive: true);
+    await file.create(recursive: true);
     await file.writeAsString(csv);
 
     return file.path;
   }
 
-  /// Opens [filepath] with the platform's default app.
+  /// Opens the system share sheet for the CSV at [filepath], so it can be
+  /// saved to Files/Drive, sent to another app, etc.
   ///
-  /// open_file 3.4.0 has an assert that fails with its own default arguments,
-  /// crashing debug builds. `linuxByProcess` only affects Linux, so setting it
-  /// sidesteps the assert without changing behaviour on Android/iOS.
-  Future<void> openFile(String filepath) =>
-      OpenFile.open(filepath, linuxByProcess: true);
+  /// [origin] is where the share popover points on iPad (required there).
+  Future<void> shareCsv(
+    String filepath, {
+    required String subject,
+    Rect? origin,
+  }) =>
+      SharePlus.instance.share(
+        ShareParams(
+          files: [XFile(filepath, mimeType: 'text/csv')],
+          subject: subject,
+          sharePositionOrigin: origin,
+        ),
+      );
 }
