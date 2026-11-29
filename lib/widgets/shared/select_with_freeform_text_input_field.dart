@@ -50,7 +50,7 @@ class _SelectWithFreeformTextInputFieldState
       child: Column(
         children: [
           DropdownButtonFormField<String>(
-            value: widget.options.contains(widget.value)
+            initialValue: widget.options.contains(widget.value)
                 ? widget.value
                 : SelectWithFreeformTextInputField.other,
             items: widget.options

@@ -26,7 +26,7 @@ class _TrailInputFieldState extends State<TrailInputField> {
     return FormItem(
       label: 'Select a trail',
       child: DropdownButtonFormField<String>(
-        value: widget.initialTrail,
+        initialValue: widget.initialTrail,
         items: List.from(_trails.sorted().map((String trail) =>
             DropdownMenuItem(value: trail, child: Text(trail)))),
         onChanged: (String? newTrail) {

@@ -108,7 +108,7 @@ class ModifyInputField extends StatelessWidget {
                   labelText: 'Field Type',
                   contentPadding: inputPadding,
                 ),
-                value: field.type,
+                initialValue: field.type,
                 items: List.from(
                   FieldType.values.map(
                     (FieldType type) => DropdownMenuItem(
