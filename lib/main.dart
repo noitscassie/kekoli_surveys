@@ -35,6 +35,7 @@ class KekoldiSurveys extends StatelessWidget {
           labelStyle: Theme.of(context).textTheme.bodySmall,
         ),
       ).copyWith(
+        scaffoldBackgroundColor: Colors.lightGreen[200],
         colorScheme: ColorScheme.fromSwatch(primarySwatch: Colors.lightGreen)
             .copyWith(
                 surface: Colors.lightGreen[100],
@@ -43,11 +44,11 @@ class KekoldiSurveys extends StatelessWidget {
                 onError: Colors.grey.shade500),
         textTheme: Theme.of(context).textTheme.copyWith(
             bodyLarge: TextStyle(
-                color: Colors.black.withOpacity(0.87),
+                color: Colors.black.withValues(alpha: 0.87),
                 fontWeight: FontWeight.normal,
                 fontSize: 18),
             labelSmall: TextStyle(
-                color: Colors.black.withOpacity(0.95),
+                color: Colors.black.withValues(alpha: 0.95),
                 fontWeight: FontWeight.normal,
                 fontStyle: FontStyle.italic,
                 fontSize: 10)),

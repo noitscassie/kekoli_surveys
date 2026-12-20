@@ -21,34 +21,36 @@ class RadioButtons<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      children: List.from(options.map((option) => ListTile(
-            onTap: () => onChange(option.value),
-            title: Text(option.label),
-            subtitle: option.subtitle == null
-                ? null
-                : Padding(
-                    padding: const EdgeInsets.only(top: 4),
-                    child: Text(
-                      option.subtitle!,
-                      style: Theme.of(context)
-                          .textTheme
-                          .bodySmall
-                          ?.copyWith(fontStyle: FontStyle.italic),
-                    ),
-                  ),
-            contentPadding: EdgeInsets.zero,
-            leading: Radio<T?>(
-              value: option.value,
-              groupValue: selectedOption,
-              onChanged: (T? value) {
-                if (value == null) return;
+    return RadioGroup<T>(
+      groupValue: selectedOption,
+      onChanged: (T? value) {
+        if (value == null) return;
 
-                onChange(value);
-              },
-              activeColor: Theme.of(context).colorScheme.onPrimaryContainer,
-            ),
-          ))),
+        onChange(value);
+      },
+      child: Column(
+        children: List.from(options.map((option) => ListTile(
+              onTap: () => onChange(option.value),
+              title: Text(option.label),
+              subtitle: option.subtitle == null
+                  ? null
+                  : Padding(
+                      padding: const EdgeInsets.only(top: 4),
+                      child: Text(
+                        option.subtitle!,
+                        style: Theme.of(context)
+                            .textTheme
+                            .bodySmall
+                            ?.copyWith(fontStyle: FontStyle.italic),
+                      ),
+                    ),
+              contentPadding: EdgeInsets.zero,
+              leading: Radio<T>(
+                value: option.value,
+                activeColor: Theme.of(context).colorScheme.onPrimaryContainer,
+              ),
+            ))),
+      ),
     );
   }
 }

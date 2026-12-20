@@ -14,12 +14,12 @@ class LeadersInputField extends StatelessWidget {
   void updateLeader(int index, String updatedLeader) => onChange(List.from(value
       .mapIndexed((mapIndex, originalLeader) =>
           mapIndex == index ? updatedLeader : originalLeader)
-      .whereNotNull()));
+      .nonNulls));
 
   void removeLeader(int indexToRemove) => onChange(List.from(value
       .mapIndexed(
           (index, participant) => index == indexToRemove ? null : participant)
-      .whereNotNull()));
+      .nonNulls));
 
   @override
   Widget build(BuildContext context) {

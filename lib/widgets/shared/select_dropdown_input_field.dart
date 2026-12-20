@@ -20,7 +20,7 @@ class SelectDropdownInputField extends StatelessWidget {
     return FormItem(
       label: label,
       child: DropdownButtonFormField<String>(
-          value: value,
+          initialValue: value,
           items: options
               .map(
                 (String option) => DropdownMenuItem(

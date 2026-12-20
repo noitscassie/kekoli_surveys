@@ -82,7 +82,7 @@ class ColumnField extends StatelessWidget {
                     labelText: 'Observation Field',
                     contentPadding: inputPadding),
                 padding: const EdgeInsets.only(bottom: 8),
-                value: column.field,
+                initialValue: column.field,
                 items: options.map((String? dataOption) {
                   return DropdownMenuItem<String>(
                       value: dataOption,

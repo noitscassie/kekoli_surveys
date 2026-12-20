@@ -176,8 +176,8 @@ class InputFieldConfig<T> with DiagnosticableTreeMixin {
         return RadioButtonsInputField<String>(
           label: label,
           value: fieldValue,
-          options: (sortOptions ? options.whereNotNull().sorted() : options)
-              .whereNotNull()
+          options: (sortOptions ? options.nonNulls.sorted() : options)
+              .nonNulls
               .map((value) => value.toString())
               .map((String value) =>
                   RadioButtonOption(value: value, label: value))
@@ -188,8 +188,8 @@ class InputFieldConfig<T> with DiagnosticableTreeMixin {
         return SelectDropdownInputField(
           label: label,
           value: fieldValue,
-          options: (sortOptions ? options.whereNotNull().sorted() : options)
-              .whereNotNull()
+          options: (sortOptions ? options.nonNulls.sorted() : options)
+              .nonNulls
               .toList(),
           onChange: onChange,
         );
@@ -211,8 +211,8 @@ class InputFieldConfig<T> with DiagnosticableTreeMixin {
           label: label,
           value: fieldValue,
           options:
-              (sortOptions ? allOptions.whereNotNull().sorted() : allOptions)
-                  .whereNotNull()
+              (sortOptions ? allOptions.nonNulls.sorted() : allOptions)
+                  .nonNulls
                   .toList(),
           onChange: onChange,
         );
@@ -225,7 +225,7 @@ class InputFieldConfig<T> with DiagnosticableTreeMixin {
     properties.add(StringProperty('label', label));
     properties.add(EnumProperty<FieldType>('type', type));
     properties.add(StringProperty('defaultValue', defaultValue));
-    properties.add(IterableProperty<String>('options', options.whereNotNull()));
+    properties.add(IterableProperty<String>('options', options.nonNulls));
     properties.add(DiagnosticsProperty<bool>('required', required));
     properties.add(StringProperty('id', id));
   }

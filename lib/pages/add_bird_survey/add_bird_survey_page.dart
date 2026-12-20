@@ -45,18 +45,18 @@ class _AddBirdSurveyPageState extends State<AddBirdSurveyPage> {
       .toList();
 
   List<String> get formattedLeaders =>
-      List.from(leaders.whereNotNull().map((leader) => leader.trim()));
+      List.from(leaders.nonNulls.map((leader) => leader.trim()));
   List<String> get formattedParticipants => List.from(participants
-      .whereNotNull()
+      .nonNulls
       .where((participant) => participant.isNotEmpty)
       .map((participant) => participant.trim()));
 
   bool get _valid =>
       trail.isNotEmpty &&
       surveyType.isNotEmpty &&
-      leaders.whereNotNull().any((leader) => leader.isNotEmpty) &&
+      leaders.nonNulls.any((leader) => leader.isNotEmpty) &&
       scribe.isNotEmpty &&
-      participants.whereNotNull().any((participant) => participant.isNotEmpty);
+      participants.nonNulls.any((participant) => participant.isNotEmpty);
 
   List<InputFieldConfig> get _fields => defaultBirdSurveyFields(_trails);
 

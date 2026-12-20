@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_email_sender/flutter_email_sender.dart';
 import 'package:kekoldi_surveys/constants/csv_export_types.dart';
@@ -9,7 +11,6 @@ import 'package:kekoldi_surveys/utils/bird_csv_generator.dart';
 import 'package:kekoldi_surveys/utils/email_sender_helper.dart';
 import 'package:kekoldi_surveys/utils/file_util.dart';
 import 'package:kekoldi_surveys/utils/time_utils.dart';
-import 'package:open_file/open_file.dart';
 
 class ExportBirdSurveyPage extends StatefulWidget {
   final ExportType exportType;
@@ -30,6 +31,9 @@ class _ExportBirdSurveyPageState extends State<ExportBirdSurveyPage> {
       BirdCsvGenerator(exportType: widget.exportType, survey: widget.survey);
   late final FileUtil _fileUtil = FileUtil();
 
+  String get _subject =>
+      'Bird ${widget.survey.type.title} ${widget.survey.trail} ${DateFormats.ddmmyyyy(widget.survey.startAt!)}';
+
   Future<String> _generateFile() async {
     final csv = _csvGenerator.generate();
 
@@ -37,7 +41,7 @@ class _ExportBirdSurveyPageState extends State<ExportBirdSurveyPage> {
         'bird_${widget.survey.type.snakeCaseName}_${widget.survey.trail}_${DateFormats.ddmmyyyyNoBreaks(widget.survey.startAt!)}';
 
     final filepath =
-        await _fileUtil.writeFileToDocuments(csv: csv, filename: filename);
+        await _fileUtil.writeCsv(csv: csv, filename: filename);
 
     return filepath;
   }
@@ -48,8 +52,7 @@ class _ExportBirdSurveyPageState extends State<ExportBirdSurveyPage> {
 
       final Email email = Email(
         body: EmailSenderHelper.birdSurveyBody(widget.survey),
-        subject:
-            'Bird ${widget.survey.type.title} ${widget.survey.trail} ${DateFormats.ddmmyyyy(widget.survey.startAt!)}',
+        subject: _subject,
         recipients: [emailAddress],
         attachmentPaths: [filepath],
       );
@@ -80,18 +83,33 @@ class _ExportBirdSurveyPageState extends State<ExportBirdSurveyPage> {
     }
   }
 
-  Future<void> _openFile() async {
+  Future<void> _shareFile() async {
+    // Anchor for the share popover on iPad; read before any awaits.
+    final box = context.findRenderObject() as RenderBox?;
+    final origin =
+        box == null ? null : box.localToGlobal(Offset.zero) & box.size;
+
     final filepath = await _generateFile();
 
-    OpenFile.open(filepath);
+    await _fileUtil.shareCsv(filepath, subject: _subject, origin: origin);
+  }
 
-    if (mounted) {
-      const snackBar = SnackBar(
-        duration: Duration(seconds: 2),
-        content: Text('CSV downloaded to Files app'),
+  Future<void> _saveToDevice() async {
+    final messenger = ScaffoldMessenger.of(context);
+
+    try {
+      final filepath = await _generateFile();
+      final saved = await _fileUtil.saveToDevice(filepath);
+
+      if (saved) {
+        messenger.showSnackBar(const SnackBar(content: Text('CSV saved')));
+      }
+    } catch (_) {
+      messenger.showSnackBar(
+        const SnackBar(
+          content: Text("Couldn't save the CSV, please try again"),
+        ),
       );
-
-      ScaffoldMessenger.of(context).showSnackBar(snackBar);
     }
   }
 
@@ -100,7 +118,8 @@ class _ExportBirdSurveyPageState extends State<ExportBirdSurveyPage> {
     return ExportSurveyPage(
       title: 'Export Survey Data',
       onSendEmail: generateAndEmailCsv,
-      onDownload: _openFile,
+      onShare: _shareFile,
+      onSaveToDevice: Platform.isAndroid ? _saveToDevice : null,
     );
   }
 }
